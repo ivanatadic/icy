@@ -1,0 +1,7 @@
+Dockerfile
+
+wp-admin/
+wp-includes/
+wp-content/cache/
+
+.env

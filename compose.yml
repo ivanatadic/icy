@@ -1,0 +1,60 @@
+name: icy
+
+services:
+  wp:
+    container_name: icy-wp
+    build:
+      context: wordpress/
+      dockerfile: Dockerfile
+    env_file: wordpress/.env
+    volumes: 
+      - wp:/var/www/html/
+    ports:
+      - "8000:80"
+    networks:
+      - icy_mreza
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost", "||", "exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "2m"
+        max-file: "5"
+
+  mysql:
+    container_name: icy-sql
+    build:
+      context: db/
+      dockerfile: Dockerfile
+    env_file: db/.env
+    ports:
+      - "3306:3306"
+    networks:
+      - icy_mreza
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    restart: always
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "2m"
+        max-file: "5"
+
+networks:
+  icy_mreza:
+
+volumes:
+  wp:
+  mysql_data:
